@@ -12,10 +12,14 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Initialize Firebase only if it hasn't been initialized already
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+// Initialize Firebase only if it hasn't been initialized already and we have an API key
+const isConfigValid = !!firebaseConfig.apiKey && firebaseConfig.apiKey !== 'your_api_key_here';
 
-export const auth = getAuth(app);
-export const db = getFirestore(app);
-export const storage = getStorage(app);
+const app = (getApps().length === 0 && isConfigValid)
+  ? initializeApp(firebaseConfig)
+  : getApps()[0];
+
+export const auth = isConfigValid ? getAuth(app) : null as any;
+export const db = isConfigValid ? getFirestore(app) : null as any;
+export const storage = isConfigValid ? getStorage(app) : null as any;
 export default app;
